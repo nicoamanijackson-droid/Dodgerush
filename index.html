@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DodgeRush</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080b1b;color:white;font:16px system-ui;text-align:center}h1{margin:14px 0 4px;color:#a78bfa}p{margin:4px 12px 10px;color:#cbd5e1}canvas{display:block;width:min(94vw,420px);height:auto;margin:0 auto;background:linear-gradient(#101a38,#080b1b);border:2px solid #6d5bd0;border-radius:14px;touch-action:none}button{margin:12px;padding:12px 24px;border:0;border-radius:10px;background:#8b5cf6;color:white;font-weight:700;font-size:17px}#score{font-weight:bold;color:#facc15}
+</style></head>
+<body><h1>DODGERUSH</h1><p>Weiche den roten Meteoriten aus und sammle Sterne!</p><p>Punkte: <span id="score">0</span></p><canvas id="game" width="420" height="600"></canvas><button id="start">START / NEUSTART</button><p id="msg">Steuere dein Raumschiff mit dem Finger.</p>
+<script>
+const c=document.getElementById('game'),x=c.getContext('2d'),scoreEl=document.getElementById('score'),msg=document.getElementById('msg'),btn=document.getElementById('start');let player,items,score,running,over,last,spawn;
+function reset(){player={x:210,y:530};items=[];score=0;running=true;over=false;last=0;spawn=0;scoreEl.textContent=0;msg.textContent='Viel Glück!';requestAnimationFrame(loop)}
+function move(e){const r=c.getBoundingClientRect();player.x=Math.max(18,Math.min(402,(e.clientX-r.left)*420/r.width))}c.addEventListener('pointermove',e=>{if(running)move(e)});c.addEventListener('pointerdown',e=>{if(running)move(e)});
+function loop(t){if(!running)return;let dt=Math.min(.04,(t-last)/1000||.016);last=t;spawn+=dt;if(spawn>.55){spawn=0;items.push({x:20+Math.random()*380,y:-20,star:Math.random()<.22,r:Math.random()<.22?11:16})}x.clearRect(0,0,420,600);x.fillStyle='#18234a';for(let i=0;i<35;i++){x.globalAlpha=.35;x.fillRect((i*71)%420,(i*113)%600,2,2)}x.globalAlpha=1;
+for(const a of items){a.y+=(a.star?190:155)*dt;x.font='28px sans-serif';x.textAlign='center';x.fillText(a.star?'⭐':'☄️',a.x,a.y);if(Math.hypot(a.x-player.x,a.y-player.y)<a.r+15){running=false;over=true;msg.textContent=a.star?'YOU DIED – Stern berührt!':'Autsch! Nochmal versuchen.';break}if(a.y>620&&!a.star){score++;scoreEl.textContent=score}}
+items=items.filter(a=>a.y<630);x.font='36px sans-serif';x.textAlign='center';x.fillText('🚀',player.x,player.y);if(running)requestAnimationFrame(loop)}btn.onclick=reset;
+x.fillStyle='#fff';x.font='20px system-ui';x.textAlign='center';x.fillText('Tippe START zum Spielen',210,300);
+</script></body></html>
